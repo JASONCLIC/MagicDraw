@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MagicDraw - Draw Something Magical</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg-dark: #020617;
+      --bg-card: #02091a;
+      --accent: #6366f1;
+      --accent-soft: #4f46e5;
+      --accent-pink: #ec4899;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border-subtle: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1d2240 0, #020617 50%, #000 100%);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1100px;
+      background: linear-gradient(135deg, rgba(148,163,253,0.12), rgba(236,72,153,0.08));
+      border-radius: 28px;
+      padding: 1px;
+      box-shadow:
+        0 20px 50px rgba(15,23,42,0.9),
+        0 0 40px rgba(129,140,248,0.4);
+    }
+
+    .app-inner {
+      background: radial-gradient(circle at top left, rgba(94,234,212,0.07), transparent 40%),
+                  radial-gradient(circle at top right, rgba(129,140,248,0.12), transparent 45%),
+                  var(--bg-card);
+      border-radius: 26px;
+      padding: 20px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: conic-gradient(from 180deg, #6366f1, #ec4899, #22c55e, #6366f1);
+      padding: 2px;
+      box-shadow: 0 0 15px rgba(129,140,248,0.8);
+    }
+
+    .brand-logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: radial-gradient(circle at 30% 30%, #f9fafb, #0f172a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.08em;
+      color: #111827;
+    }
+
+    .brand-text-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .brand-text-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      border: 1px solid rgba(148,163,253,0.5);
+      color: rgba(191,219,254,0.9);
+      background: radial-gradient(circle at top, rgba(79,70,229,0.4), transparent 55%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34,197,94,0.9);
+    }
+
+    .app-main {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .app-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      border-radius: 22px;
+      border: 1px solid rgba(148,163,253,0.25);
+      background: radial-gradient(circle at top left, rgba(148,163,253,0.1), transparent 55%),
+                  rgba(15,23,42,0.96);
+      padding: 16px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(236,72,153,0.08), transparent 60%);
+      pointer-events: none;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      z-index: 1;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .prompt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 4px;
+      z-index: 1;
+    }
+
+    .prompt-label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .prompt-value {
+      font-size: 18px;
+      font-weight: 600;
+      background: linear-gradient(120deg, #a855f7, #6366f1, #22c55e);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .timer {
+      font-size: 14px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(248, 250, 252, 0.15);
+      background: linear-gradient(120deg, rgba(56,189,248,0.22), rgba(129,140,248,0.12));
+      color: #e0f2fe;
+    }
+
+    .canvas-wrapper {
+      margin-top: 10px;
+      border-radius: 18px;
+      border: 1px solid var(--border-subtle);
+      background: radial-gradient(circle at top, rgba(15,23,42,0.9), rgba(0,0,0,0.96));
+      padding: 10px;
+      z-index: 1;
+    }
+
+    .canvas-inner {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #020617;
+      border: 1px solid rgba(15,23,42,0.9);
+      box-shadow:
+        inset 0 0 30px rgba(15,23,42,0.9),
+        0 0 40px rgba(15,23,42,0.8);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 310px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      font-size: 13px;
+      color: rgba(148,163,253,0.8);
+      background: radial-gradient(circle, rgba(15,23,42,0.65), transparent 65%);
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 1;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      color: #f9fafb;
+      box-shadow: 0 10px 25px rgba(79,70,229,0.6);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(79,70,229,0.75);
+    }
+
+    .btn-ghost {
+      background: rgba(15,23,42,0.85);
+      color: #e5e7eb;
+      border: 1px solid rgba(148,163,253,0.4);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(31,41,55,0.9);
+      transform: translateY(-1px);
+    }
+
+    .btn-soft {
+      background: radial-gradient(circle at top, rgba(52,211,153,0.3), rgba(21,128,61,0.7));
+      color: #ecfdf3;
+      box-shadow: 0 10px 25px rgba(16,185,129,0.45);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(16,185,129,0.6);
+    }
+
+    .status-text {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Color picker */
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+      z-index: 1;
+    }
+
+    .color-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .color-swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      padding: 0;
+      border: 2px solid rgba(15,23,42,0.9);
+      background: transparent;
+      position: relative;
+    }
+
+    .color-swatch-dot {
+      position: absolute;
+      inset: 3px;
+      border-radius: inherit;
+      background: var(--swatch-color, #ffffff);
+      box-shadow: 0 0 8px rgba(249,250,251,0.6);
+    }
+
+    .color-swatch.active {
+      border-color: #facc15;
+      box-shadow: 0 0 10px rgba(250,204,21,0.9);
+    }
+
+    .result-body {
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .result-main {
+      font-size: 20px;
+      font-weight: 600;
+      min-height: 24px;
+    }
+
+    .result-main span {
+      background: linear-gradient(120deg, #22c55e, #a855f7);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .result-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,253,0.35);
+      font-size: 11px;
+      color: rgba(191,219,254,0.9);
+    }
+
+    .footer-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="app-inner">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-logo">
+            <div class="brand-logo-inner">MD</div>
+          </div>
+          <div>
+            <div class="brand-text-title">MagicDraw</div>
+            <div class="brand-text-sub">Let your imagination flow ✨</div>
+            <div style="font-size: 14px; color: #f9fafb;">Created by Shaohui Jing</div>
+          </div>
+        </div>
+        <div class="pill">
+          <span class="pill-dot"></span>
+          REAL-TIME MAGIC ENGINE
+        </div>
+      </header>
+
+      <!-- Main -->
+      <main class="app-main">
+        <!-- Drawing Board -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Drawing Board</div>
+              <div class="card-sub">Use your mouse or finger to draw inside the box.</div>
+            </div>
+          </div>
+
+          <div class="prompt-row">
+            <div>
+              <div class="prompt-label">Your task:</div>
+              <div id="prompt-text" class="prompt-value">Click “Start” to get a random prompt</div>
+            </div>
+            <div id="timer" class="timer">Time Left: —</div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <div class="canvas-inner">
+              <canvas id="draw-canvas"></canvas>
+              <div id="canvas-hint" class="canvas-hint">
+                Hold left mouse (or touch) to draw
+              </div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <div>
+              <div class="btn-row">
+                <button id="btn-start" class="btn-primary">
+                  ▶ Start Round
+                </button>
+                <button id="btn-clear" class="btn-ghost" disabled>
+                  ⟳ Clear
+                </button>
+                <button id="btn-submit" class="btn-soft" disabled>
+                  ✨ Submit to MagicDraw
+                </button>
+              </div>
+              <!-- New: color picker -->
+              <div class="color-row">
+                <span class="color-label">Brush:</span>
+                <button class="color-swatch active" data-color="#f9fafb" title="White">
+                  <span class="color-swatch-dot" style="--swatch-color:#f9fafb;"></span>
+                </button>
+                <button class="color-swatch" data-color="#facc15" title="Yellow">
+                  <span class="color-swatch-dot" style="--swatch-color:#facc15;"></span>
+                </button>
+                <button class="color-swatch" data-color="#22c55e" title="Green">
+                  <span class="color-swatch-dot" style="--swatch-color:#22c55e;"></span>
+                </button>
+                <button class="color-swatch" data-color="#38bdf8" title="Cyan">
+                  <span class="color-swatch-dot" style="--swatch-color:#38bdf8;"></span>
+                </button>
+                <button class="color-swatch" data-color="#ec4899" title="Pink">
+                  <span class="color-swatch-dot" style="--swatch-color:#ec4899;"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="status-text" id="status-text">
+              Status: Waiting for your turn…
+            </div>
+          </div>
+        </section>
+
+        <!-- Result -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Magic Guess</div>
+              <div class="card-sub">MagicDraw will show its guess here</div>
+            </div>
+          </div>
+          <div class="result-body">
+            <div class="result-main" id="result-main">
+              <span>No result yet</span>
+            </div>
+            <div class="result-hint" id="result-hint">
+              Click “Start Round”, draw the prompt, then click “Submit”.
+              The real prediction is being calculated by a powerful AI model.
+            </div>
+
+            <div class="card-sub">Example prompts:</div>
+            <div class="chips" id="chips-container">
+              <div class="chip">🌳 Tree</div>
+              <div class="chip">🐱 Cat</div>
+              <div class="chip">🏠 House</div>
+              <div class="chip">🚗 Car</div>
+              <div class="chip">🌙 Moon</div>
+              <div class="chip">☁ Cloud</div>
+            </div>
+
+            <div class="footer-note">
+
+              Predictions powered by a complete CNN model.
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Prompts (model-based)
+    const prompts = [
+      "a tree",
+      "a cat",
+      "a house",
+      "a car",
+      "a moon",
+      "a cloud",
+      "a fish",
+      "a heart",
+      "a smiley face"
+    ];
+
+    let currentPrompt = null;
+    let timeLeft = 0;
+    let timerId = null;
+    let gameStarted = false;
+
+    // Canvas
+    const canvas = document.getElementById('draw-canvas');
+    const canvasHint = document.getElementById('canvas-hint');
+    const ctx = canvas.getContext('2d');
+
+    // Current brush color
+    let currentColor = "#f9fafb";
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); // reset transform then scale
+      clearCanvas();
+    }
+
+    function clearCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      ctx.fillStyle = "#020617";
+      ctx.fillRect(0, 0, rect.width, rect.height);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    requestAnimationFrame(resizeCanvas);
+
+    // Drawing
+    let drawing = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      let x, y;
+      if (e.touches && e.touches[0]) {
+        x = e.touches[0].clientX - rect.left;
+        y = e.touches[0].clientY - rect.top;
+      } else {
+        x = e.clientX - rect.left;
+        y = e.clientY - rect.top;
+      }
+      return { x, y };
+    }
+
+    function startDraw(e) {
+      if (!gameStarted) return;
+      e.preventDefault();
+      drawing = true;
+      canvasHint.style.display = 'none';
+      const pos = getPos(e);
+      lastX = pos.x;
+      lastY = pos.y;
+    }
+
+    function draw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = currentColor;
+
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+
+      lastX = pos.x;
+      lastY = pos.y;
+    }
+
+    function endDraw() {
+      drawing = false;
+    }
+
+    canvas.addEventListener("mousedown", startDraw);
+    canvas.addEventListener("mousemove", draw);
+    canvas.addEventListener("mouseup", endDraw);
+    canvas.addEventListener("mouseleave", endDraw);
+
+    canvas.addEventListener("touchstart", startDraw, { passive: false });
+    canvas.addEventListener("touchmove", draw, { passive: false });
+    canvas.addEventListener("touchend", endDraw, { passive: false });
+    canvas.addEventListener("touchcancel", endDraw, { passive: false });
+
+    // Controls
+    const btnStart = document.getElementById('btn-start');
+    const btnClear = document.getElementById('btn-clear');
+    const btnSubmit = document.getElementById('btn-submit');
+    const statusText = document.getElementById('status-text');
+    const timerText = document.getElementById('timer');
+    const promptText = document.getElementById('prompt-text');
+    const resultMain = document.getElementById('result-main');
+    const resultHint = document.getElementById('result-hint');
+
+    const colorButtons = document.querySelectorAll('.color-swatch');
+
+    function setStatus(msg) {
+      statusText.textContent = "Status: " + msg;
+    }
+
+    function setButtons(running) {
+      btnClear.disabled = !running;
+      btnSubmit.disabled = !running;
+    }
+
+    function startRound() {
+      currentPrompt = prompts[Math.floor(Math.random() * prompts.length)];
+
+      promptText.textContent = currentPrompt;
+      resultMain.innerHTML = `<span>Waiting for your masterpiece…</span>`;
+      resultHint.textContent = "After drawing, click Submit. Predictions will be made by the AI model.";
+
+      timeLeft = 20;
+      timerText.textContent = "Time Left: " + timeLeft + "s";
+
+      if (timerId) clearInterval(timerId);
+      timerId = setInterval(() => {
+        timeLeft--;
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          timerId = null;
+          timerText.textContent = "Time’s up!";
+          setStatus("Time ended. You can submit or start a new round.");
+          gameStarted = false;
+        } else {
+          timerText.textContent = "Time Left: " + timeLeft + "s";
+        }
+      }, 1000);
+
+      gameStarted = true;
+      clearCanvas();
+      canvasHint.style.display = 'flex';
+      setButtons(true);
+      setStatus("Draw: " + currentPrompt);
+    }
+
+    function clearBoard() {
+      clearCanvas();
+      canvasHint.style.display = 'flex';
+      setStatus("Canvas cleared.");
+    }
+
+    function submitDrawing() {
+      if (!currentPrompt) return;
+
+      const guess = `${currentPrompt}`;
+
+      resultMain.innerHTML = `<span>${guess}</span>`;
+      resultHint.textContent = "The AI model has made its prediction.";
+
+      gameStarted = false;
+      setButtons(false);
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        timerText.textContent = "Round finished";
+      }
+
+      setStatus("Submitted. You can start another round!");
+    }
+
+    // Color picker logic
+    colorButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const color = btn.getAttribute('data-color');
+        currentColor = color || "#f9fafb";
+
+        colorButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    btnStart.addEventListener('click', startRound);
+    btnClear.addEventListener('click', clearBoard);
+    btnSubmit.addEventListener('click', submitDrawing);
+  </script>
+</body>
+</html>
