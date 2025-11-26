@@ -12,54 +12,9 @@
 - **Database**: (Optional) Stores user drawings and prediction results.
 - **Deployment**: Flask app deployed using Gunicorn for production.
 
-## Project Structure
+## Project Picture
 
-MagicDraw/
-├── frontend/ # Frontend code (HTML, CSS, JS)
-│ ├── index.html # Main page with Canvas and other elements
-│ ├── style.css # Page styling
-│ ├── script.js # Frontend logic (Canvas API, animations, etc.)
-│ ├── assets/ # Static resource files
-│ │ ├── logo.png # Project logo image
-│ │ ├── background.jpg # Background image
-│ │ └── icons/ # Page icons
-│ └── components/ # Reusable frontend components
-│ ├── Header.js # Header component
-│ ├── Canvas.js # Drawing area component (handles Canvas drawing)
-│ ├── PredictionResult.js # Prediction result component
-│ ├── ColorPicker.js # Color picker component
-│ ├── Button.js # Button components (Start, Clear, Submit)
-│ └── StatusIndicator.js # Status indicator component
-│
-├── backend/ # Backend code (Python)
-│ ├── app.py # Main application controller, handles requests and routes
-│ ├── cnn_model.py # Model file for loading and defining the CNN model
-│ ├── image_processor.py # Image processing module to convert user-drawn images
-│ ├── prediction_handler.py # Handles predictions and returns the results
-│ ├── routes.py # Routing file, defines API interaction with the frontend
-│ ├── services/ # Backend service layer
-│ │ ├── prediction_service.py # Prediction service, calls the model for inference
-│ │ └── timer_service.py # Timer management service
-│ ├── utils/ # Utility classes
-│ │ ├── error_handler.py # Error handling class
-│ │ ├── performance_monitor.py # Performance monitoring
-│ │ └── utils.py # Common utility functions
-│ └── config.py # Configuration file, stores API config, model paths, etc.
-│
-├── tests/ # Test code
-│ ├── test_backend.py # Backend API and service tests
-│ ├── test_model.py # Model prediction functionality tests
-│ ├── test_frontend.js # Frontend interaction tests (using tools like Jest)
-│ └── test_utils.py # Tests for utility classes (e.g., utils.py)
-│
-├── assets/ # Static resource files
-│ ├── images/ # Image resources
-│ └── styles/ # Styles files
-│
-├── README.md # Project documentation
-├── requirements.txt # Python dependencies file
-├── package.json # Frontend dependencies file (if using npm)
-└── .gitignore # Git ignore file
+<img width="1829" height="893" alt="image" src="https://github.com/user-attachments/assets/30377f7c-cac7-4fcd-8569-9502d8e676c6" />
 
 
 ## Installation and Running
@@ -105,4 +60,5 @@ If you wish to contribute to this project, please ensure that you address any ex
 License
 
 This project is licensed under the MIT License - see the LICENSE
+
  file for details.
